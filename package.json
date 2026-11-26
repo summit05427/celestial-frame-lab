@@ -1,0 +1,21 @@
+{
+  "name": "celestial-frame-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  },
+  "description": "天穹构架实验室 · 中国空间站交互式数字孪生 — 程序化 Three.js 展项",
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "puppeteer-core": "^23.11.1",
+    "@fontsource/barlow-condensed": "^5.1.0",
+    "@fontsource/ibm-plex-mono": "^5.1.0"
+  }
+}
