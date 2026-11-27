@@ -82,6 +82,8 @@ src/
 app.js                     最终浏览器可运行的打包文件（构建产物）
 assets/fonts/              Barlow Condensed / IBM Plex Mono 本地字体
 docs/RESEARCH.md           资料依据与真实性说明
+docs/项目说明书.md          项目定位、架构、功能与部署说明
+docs/archive/              历史交接文档归档
 tests/                     Puppeteer 回归测试脚本
 screenshots/               最终效果截图
 ```
