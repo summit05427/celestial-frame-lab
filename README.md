@@ -82,7 +82,16 @@ src/
 app.js                     最终浏览器可运行的打包文件（构建产物）
 assets/fonts/              Barlow Condensed / IBM Plex Mono 本地字体
 docs/RESEARCH.md           资料依据与真实性说明
-docs/项目说明书.md          项目定位、架构、功能与部署说明
+docs/项目说明.md            项目定位、架构、功能与部署说明
+docs/设计规范.md            色彩、字体、组件与响应式规范
+docs/操作说明.md            五种模式操作、快捷键与常见问题
+docs/适配设备.md            设备矩阵、性能档与录制建议
+docs/页面与模块说明.md      页面结构、模式上下文与模块职责
+docs/演示脚本与关键场景清单.md  评审演示与视频分镜
+docs/运行与构建说明.md      入口、构建、端口、file:// 与录制画质
+docs/交互控件索引.md        控件 ID、快捷键、滑杆范围与权限 API
+docs/作品命名与定位.md      作品名、一句话定位与同批差异
+docs/真实性与限制声明.md    A–D 分级与边界声明
 docs/archive/              历史交接文档归档
 tests/                     Puppeteer 回归测试脚本
 screenshots/               最终效果截图
