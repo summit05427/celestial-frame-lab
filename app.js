@@ -30574,19 +30574,6 @@ void main() {
   };
 
   // src/ui/UIManager.js
-  var TREE_ICONS = {
-    module: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" opacity=".5"/></svg>',
-    node: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h15M12 4.5v15" opacity=".45"/><circle cx="12" cy="12" r="2"/></svg>',
-    wing: '<svg viewBox="0 0 24 24"><path d="M3 8h8v8H3zM11 8h10v8H11"/><path d="M6 8v8M14 8v8M18 8v8" opacity=".45"/></svg>',
-    arm: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="6" r="2.5"/><path d="M7.5 16.5l4-3.5 2.2 1.3 3.3-5.3"/><circle cx="12" cy="11.5" r="1.4"/></svg>',
-    port: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" opacity=".5"/></svg>',
-    hatch: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><rect x="8" y="6" width="8" height="12" opacity=".55"/><circle cx="14" cy="12" r="1"/></svg>',
-    lab: '<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4.5 9.5A2.2 2.2 0 0 0 7.5 22h9a2.2 2.2 0 0 0 2-3.5L14 9V3"/><path d="M7.5 16h9" opacity=".55"/></svg>',
-    platform: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14M15 5v14" opacity=".45"/></svg>',
-    system: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>',
-    craft: '<svg viewBox="0 0 24 24"><path d="M12 2c3 2.5 4.5 6 4.5 9.5L19 15v3l-4-1.5-3 4-3-4L5 18v-3l2.5-3.5C7.5 8 9 4.5 12 2Z"/><circle cx="12" cy="9" r="1.5"/></svg>',
-    equipment: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 8h8M8 12h5M8 16h7" opacity=".5"/></svg>'
-  };
   var MODE_META = {
     overview: { eyebrow: "01 / OVERVIEW", title: "T \u5B57\u57FA\u672C\u6784\u578B", desc: "\u4E09\u8231\u5728\u8F68\u7EC4\u88C5\u5B8C\u6210 \xB7 \u70B9\u51FB\u90E8\u4EF6\u67E5\u770B\u5DE5\u7A0B\u6863\u6848", status: "\u603B\u89C8\u6A21\u5F0F" },
     explode: { eyebrow: "02 / STRUCTURAL EXPLODE", title: "\u591A\u7EA7\u7ED3\u6784\u62C6\u89E3", desc: "\u62D6\u52A8\u8FDB\u5EA6\uFF0C\u6CBF\u8231\u6BB5\u3001\u5206\u533A\u3001\u8BBE\u5907\u4E09\u4E2A\u5C42\u7EA7\u62C6\u89E3\u7EC4\u5408\u4F53", status: "\u62C6\u89E3\u6A21\u5F0F" },
@@ -30733,8 +30720,10 @@ void main() {
         "assembly-date",
         "assembly-title",
         "assembly-desc",
+        "assembly-event-card",
         "btn-assembly-prev",
         "btn-assembly-play",
+        "btn-assembly-reset",
         "btn-assembly-next",
         "assembly-progress-label",
         "toggle-orbit-auto",
@@ -30859,6 +30848,7 @@ void main() {
       click("btn-arm-pause", () => this.app.armPause());
       this.els["assembly-slider"]?.addEventListener("input", (e) => this.app.setAssemblyValue(Number(e.target.value)));
       click("btn-assembly-play", () => this.app.toggleAssemblyPlay());
+      click("btn-assembly-reset", () => this.app.resetAssembly());
       click("btn-assembly-prev", () => this.app.assemblyStep(-1));
       click("btn-assembly-next", () => this.app.assemblyStep(1));
       this.els["toggle-orbit-auto"]?.addEventListener("change", (e) => this.app.setOrbitAuto(e.target.checked));
@@ -30941,12 +30931,10 @@ void main() {
       const toggle = el("button", "tree-toggle" + (hasChildren ? "" : " is-leaf"));
       toggle.type = "button";
       toggle.setAttribute("aria-label", hasChildren ? "\u5C55\u5F00/\u6298\u53E0" : "");
-      toggle.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-      const icon = el("span", "tree-icon");
-      icon.innerHTML = TREE_ICONS[node.icon] || TREE_ICONS.module;
+      toggle.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5l10 7-10 7Z"/></svg>';
       const label = el("span", "tree-label");
       label.innerHTML = `<span>${escapeHtml(node.name)}</span>` + (component?.englishName ? `<small>${escapeHtml(component.englishName)}</small>` : "");
-      row.append(toggle, icon, label);
+      row.append(toggle, label);
       if (node.selectableId && this.station.components.has(node.selectableId)) {
         const eye = el("button", "tree-eye");
         eye.type = "button";
@@ -31059,30 +31047,22 @@ void main() {
       const c = this.els["tree-systems"];
       c.innerHTML = "";
       this.systemRowMap.clear();
-      const intro = el("div", "tree-empty");
-      intro.style.padding = "4px 4px 8px";
-      intro.innerHTML = "<span>SYSTEM HIGHLIGHT</span><p>\u6309\u7CFB\u7EDF\u67E5\u770B\u6982\u5FF5\u5173\u7CFB\u9AD8\u4EAE\uFF1B\u4E0D\u4EE3\u8868\u771F\u5B9E\u7BA1\u8DEF\u6216\u7535\u8DEF\u8D70\u5411\u3002</p>";
-      c.append(intro);
       for (const [key, sys] of Object.entries(SYSTEM_VIEWS2)) {
-        const wrap = el("div", "tree-node");
-        const row = el("div", "tree-row");
+        const wrap = el("div", "tree-node system-node");
+        const row = el("div", "tree-row system-row");
         row.tabIndex = 0;
         row.setAttribute("role", "treeitem");
-        const icon = el("span", "tree-icon");
-        icon.innerHTML = TREE_ICONS.system;
         const label = el("span", "tree-label");
-        label.innerHTML = `<span>${escapeHtml(sys.name)}</span><small>${escapeHtml(sys.englishName)}</small>`;
-        const dot = el("i");
-        dot.style.cssText = `width:5px;height:5px;border-radius:50%;background:${sys.color};box-shadow:0 0 5px ${sys.color}`;
-        row.append(icon, label, dot);
+        label.textContent = sys.name;
+        row.append(label);
         const desc = el("p");
         desc.className = "system-tree-desc";
         desc.textContent = sys.description;
         wrap.append(row, desc);
         c.append(wrap);
         this.systemRowMap.set(key, { wrap, row, sys });
-        row.addEventListener("click", () => this.app.activateSystem(key));
-        row.addEventListener("keydown", (e) => {
+        wrap.addEventListener("click", () => this.app.activateSystem(key));
+        wrap.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             this.app.activateSystem(key);
@@ -31095,11 +31075,9 @@ void main() {
         if (!comp.id.startsWith("system-")) continue;
         const r = el("div", "tree-row");
         r.style.setProperty("--depth", 1);
-        const icon = el("span", "tree-icon");
-        icon.innerHTML = TREE_ICONS.system;
         const label = el("span", "tree-label");
         label.textContent = comp.name;
-        r.append(icon, label);
+        r.append(label);
         r.addEventListener("click", () => this.app.selectComponent(comp.id, { source: "tree" }));
         sub.append(r);
       }
@@ -31469,14 +31447,34 @@ void main() {
       const stage = TIMELINE_STAGES[state.stageIndex] || info;
       if (document.activeElement !== this.els["assembly-slider"]) this.els["assembly-slider"].value = state.value;
       this._setRangeFill(this.els["assembly-slider"], state.value / 5 * 100, true);
-      this.els["assembly-date"].textContent = stage.date;
-      this.els["assembly-title"].textContent = stage.title;
-      this.els["assembly-desc"].textContent = stage.description;
-      this.els["assembly-progress-label"].textContent = String(state.stageIndex + 1).padStart(2, "0");
+      const setText = (key, text) => {
+        const node = this.els[key];
+        if (node && node.textContent !== text) node.textContent = text;
+      };
+      setText("assembly-date", stage.date);
+      setText("assembly-title", stage.title);
+      setText("assembly-desc", stage.description);
+      if (this.els["assembly-desc"].title !== stage.description) this.els["assembly-desc"].title = stage.description;
+      setText("assembly-progress-label", String(state.stageIndex + 1).padStart(2, "0"));
       this._setPlayButton(this.els["btn-assembly-play"], state.playing);
+      this._positionAssemblyCard(state.value);
       [...this.els["assembly-ticks"].children].forEach((tick, i) => {
         tick.classList.toggle("is-past", i <= state.stageIndex || i <= state.value + 1e-3);
+        tick.classList.toggle("is-current", i === state.stageIndex);
       });
+    }
+    /** 事件卡跟随时间轴节点移动；首末阶段切换为边缘对齐，避免卡片溢出控制台 */
+    _positionAssemblyCard(value) {
+      const card = this.els["assembly-event-card"];
+      const track = this.els["assembly-slider"];
+      if (!card || !track) return;
+      const pct = Math.max(0, Math.min(100, value / 5 * 100));
+      card.style.left = `${pct}%`;
+      const trackW = track.getBoundingClientRect().width || 600;
+      const cardW = card.offsetWidth || 220;
+      const x = pct / 100 * trackW;
+      card.classList.toggle("is-start", x < cardW / 2);
+      card.classList.toggle("is-end", x > trackW - cardW / 2);
     }
     setOrbitState(state) {
       if (!state) return;
@@ -31520,12 +31518,11 @@ void main() {
     _renderAssemblyTicks() {
       const wrap = this.els["assembly-ticks"];
       wrap.innerHTML = "";
+      const last = Math.max(1, TIMELINE_STAGES.length - 1);
       TIMELINE_STAGES.forEach((s, i) => {
         const t = el("span", "assembly-tick");
-        t.innerHTML = `<span>${s.date.replaceAll(".", ".")}</span>`;
-        t.style.left = `${i / 5 * 100}%`;
-        t.style.position = "absolute";
-        t.style.transform = "translateX(-50%)";
+        t.innerHTML = `<span>${s.date}</span>`;
+        t.style.left = `${i / last * 100}%`;
         wrap.append(t);
       });
     }
@@ -33855,6 +33852,11 @@ void main() {
     assemblyStep(dir) {
       if (this.state.mode !== "assembly") this.setMode("assembly");
       dir > 0 ? this.assembly.next() : this.assembly.prev();
+    }
+    resetAssembly() {
+      if (this.state.mode !== "assembly") this.setMode("assembly");
+      this.assembly.pause();
+      this.assembly.setValue(0, { fromUser: true });
     }
     setOrbitAuto(v) {
       if (this.state.mode !== "orbit") this.setMode("orbit");

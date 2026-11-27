@@ -583,6 +583,11 @@ class App {
     if (this.state.mode !== 'assembly') this.setMode('assembly');
     dir > 0 ? this.assembly.next() : this.assembly.prev();
   }
+  resetAssembly() {
+    if (this.state.mode !== 'assembly') this.setMode('assembly');
+    this.assembly.pause();
+    this.assembly.setValue(0, { fromUser: true });
+  }
   setOrbitAuto(v) {
     if (this.state.mode !== 'orbit') this.setMode('orbit');
     this.orbit.setAutoCamera(v);

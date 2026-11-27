@@ -5,20 +5,6 @@ import { REFERENCES } from '../data/references.js';
    DOM / control layer. All 3D decisions are delegated to the App.
 ------------------------------------------------------------------- */
 
-const TREE_ICONS = {
-  module: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" opacity=".5"/></svg>',
-  node: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h15M12 4.5v15" opacity=".45"/><circle cx="12" cy="12" r="2"/></svg>',
-  wing: '<svg viewBox="0 0 24 24"><path d="M3 8h8v8H3zM11 8h10v8H11"/><path d="M6 8v8M14 8v8M18 8v8" opacity=".45"/></svg>',
-  arm: '<svg viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="6" r="2.5"/><path d="M7.5 16.5l4-3.5 2.2 1.3 3.3-5.3"/><circle cx="12" cy="11.5" r="1.4"/></svg>',
-  port: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" opacity=".5"/></svg>',
-  hatch: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><rect x="8" y="6" width="8" height="12" opacity=".55"/><circle cx="14" cy="12" r="1"/></svg>',
-  lab: '<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4.5 9.5A2.2 2.2 0 0 0 7.5 22h9a2.2 2.2 0 0 0 2-3.5L14 9V3"/><path d="M7.5 16h9" opacity=".55"/></svg>',
-  platform: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14M15 5v14" opacity=".45"/></svg>',
-  system: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>',
-  craft: '<svg viewBox="0 0 24 24"><path d="M12 2c3 2.5 4.5 6 4.5 9.5L19 15v3l-4-1.5-3 4-3-4L5 18v-3l2.5-3.5C7.5 8 9 4.5 12 2Z"/><circle cx="12" cy="9" r="1.5"/></svg>',
-  equipment: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 8h8M8 12h5M8 16h7" opacity=".5"/></svg>'
-};
-
 const MODE_META = {
   overview: { eyebrow: '01 / OVERVIEW', title: 'T 字基本构型', desc: '三舱在轨组装完成 · 点击部件查看工程档案', status: '总览模式' },
   explode: { eyebrow: '02 / STRUCTURAL EXPLODE', title: '多级结构拆解', desc: '拖动进度，沿舱段、分区、设备三个层级拆解组合体', status: '拆解模式' },
@@ -71,8 +57,8 @@ export class UIManager {
       'btn-explode-reset', 'btn-explode-all', 'solar-select', 'btn-solar-deploy', 'btn-solar-retract', 'btn-solar-pause',
       'solar-progress', 'solar-progress-value', 'solar-speed', 'solar-sun-angle', 'solar-sun-angle-value', 'solar-state', 'arm-select', 'arm-preset',
       'btn-arm-release', 'btn-arm-home', 'btn-arm-demo', 'btn-arm-pause', 'arm-joints', 'arm-state', 'arm-tip',
-      'assembly-slider', 'assembly-ticks', 'assembly-date', 'assembly-title', 'assembly-desc', 'btn-assembly-prev',
-      'btn-assembly-play', 'btn-assembly-next', 'assembly-progress-label', 'toggle-orbit-auto', 'sun-angle',
+      'assembly-slider', 'assembly-ticks', 'assembly-date', 'assembly-title', 'assembly-desc', 'assembly-event-card', 'btn-assembly-prev',
+      'btn-assembly-play', 'btn-assembly-reset', 'btn-assembly-next', 'assembly-progress-label', 'toggle-orbit-auto', 'sun-angle',
       'orbit-sun-value', 'btn-global-pause', 'btn-global-reset', 'base-coord',
       'welcome-overlay', 'btn-welcome-start', 'btn-welcome-dismiss', 'help-modal', 'help-close', 'compare-modal',
       'compare-close', 'compare-a', 'compare-b', 'btn-compare-swap', 'compare-table', 'compare-name-a',
@@ -172,6 +158,7 @@ export class UIManager {
 
     this.els['assembly-slider']?.addEventListener('input', (e) => this.app.setAssemblyValue(Number(e.target.value)));
     click('btn-assembly-play', () => this.app.toggleAssemblyPlay());
+    click('btn-assembly-reset', () => this.app.resetAssembly());
     click('btn-assembly-prev', () => this.app.assemblyStep(-1));
     click('btn-assembly-next', () => this.app.assemblyStep(1));
     this.els['toggle-orbit-auto']?.addEventListener('change', (e) => this.app.setOrbitAuto(e.target.checked));
@@ -238,12 +225,10 @@ export class UIManager {
     const toggle = el('button', 'tree-toggle' + (hasChildren ? '' : ' is-leaf'));
     toggle.type = 'button';
     toggle.setAttribute('aria-label', hasChildren ? '展开/折叠' : '');
-    toggle.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-    const icon = el('span', 'tree-icon');
-    icon.innerHTML = TREE_ICONS[node.icon] || TREE_ICONS.module;
+    toggle.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5l10 7-10 7Z"/></svg>';
     const label = el('span', 'tree-label');
     label.innerHTML = `<span>${escapeHtml(node.name)}</span>` + (component?.englishName ? `<small>${escapeHtml(component.englishName)}</small>` : '');
-    row.append(toggle, icon, label);
+    row.append(toggle, label);
     if (node.selectableId && this.station.components.has(node.selectableId)) {
       const eye = el('button', 'tree-eye');
       eye.type = 'button';
@@ -357,30 +342,23 @@ export class UIManager {
     const c = this.els['tree-systems'];
     c.innerHTML = '';
     this.systemRowMap.clear();
-    const intro = el('div', 'tree-empty');
-    intro.style.padding = '4px 4px 8px';
-    intro.innerHTML = '<span>SYSTEM HIGHLIGHT</span><p>按系统查看概念关系高亮；不代表真实管路或电路走向。</p>';
-    c.append(intro);
     for (const [key, sys] of Object.entries(SYSTEM_VIEWS)) {
-      const wrap = el('div', 'tree-node');
-      const row = el('div', 'tree-row');
+      const wrap = el('div', 'tree-node system-node');
+      const row = el('div', 'tree-row system-row');
       row.tabIndex = 0;
       row.setAttribute('role', 'treeitem');
-      const icon = el('span', 'tree-icon');
-      icon.innerHTML = TREE_ICONS.system;
       const label = el('span', 'tree-label');
-      label.innerHTML = `<span>${escapeHtml(sys.name)}</span><small>${escapeHtml(sys.englishName)}</small>`;
-      const dot = el('i');
-      dot.style.cssText = `width:5px;height:5px;border-radius:50%;background:${sys.color};box-shadow:0 0 5px ${sys.color}`;
-      row.append(icon, label, dot);
+      label.textContent = sys.name;
+      row.append(label);
       const desc = el('p');
       desc.className = 'system-tree-desc';
       desc.textContent = sys.description;
       wrap.append(row, desc);
       c.append(wrap);
       this.systemRowMap.set(key, { wrap, row, sys });
-      row.addEventListener('click', () => this.app.activateSystem(key));
-      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.app.activateSystem(key); } });
+      // 整张卡片（标题 + 描述）都是点击热区
+      wrap.addEventListener('click', () => this.app.activateSystem(key));
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.app.activateSystem(key); } });
     }
     // add the system detail components as a reference list
     const sub = el('div', 'tree-system-list');
@@ -389,11 +367,9 @@ export class UIManager {
       if (!comp.id.startsWith('system-')) continue;
       const r = el('div', 'tree-row');
       r.style.setProperty('--depth', 1);
-      const icon = el('span', 'tree-icon');
-      icon.innerHTML = TREE_ICONS.system;
       const label = el('span', 'tree-label');
       label.textContent = comp.name;
-      r.append(icon, label);
+      r.append(label);
       r.addEventListener('click', () => this.app.selectComponent(comp.id, { source: 'tree' }));
       sub.append(r);
     }
@@ -755,14 +731,36 @@ export class UIManager {
     const stage = TIMELINE_STAGES[state.stageIndex] || info;
     if (document.activeElement !== this.els['assembly-slider']) this.els['assembly-slider'].value = state.value;
     this._setRangeFill(this.els['assembly-slider'], state.value / 5 * 100, true);
-    this.els['assembly-date'].textContent = stage.date;
-    this.els['assembly-title'].textContent = stage.title;
-    this.els['assembly-desc'].textContent = stage.description;
-    this.els['assembly-progress-label'].textContent = String(state.stageIndex + 1).padStart(2, '0');
+    // 播放时每帧都会回调，文本未变化就不再写入，避免无谓的 DOM 变更与读屏重复播报
+    const setText = (key, text) => {
+      const node = this.els[key];
+      if (node && node.textContent !== text) node.textContent = text;
+    };
+    setText('assembly-date', stage.date);
+    setText('assembly-title', stage.title);
+    setText('assembly-desc', stage.description);
+    if (this.els['assembly-desc'].title !== stage.description) this.els['assembly-desc'].title = stage.description;
+    setText('assembly-progress-label', String(state.stageIndex + 1).padStart(2, '0'));
     this._setPlayButton(this.els['btn-assembly-play'], state.playing);
+    this._positionAssemblyCard(state.value);
     [...this.els['assembly-ticks'].children].forEach((tick, i) => {
       tick.classList.toggle('is-past', i <= state.stageIndex || (i <= state.value + 0.001));
+      tick.classList.toggle('is-current', i === state.stageIndex);
     });
+  }
+
+  /** 事件卡跟随时间轴节点移动；首末阶段切换为边缘对齐，避免卡片溢出控制台 */
+  _positionAssemblyCard(value) {
+    const card = this.els['assembly-event-card'];
+    const track = this.els['assembly-slider'];
+    if (!card || !track) return;
+    const pct = Math.max(0, Math.min(100, (value / 5) * 100));
+    card.style.left = `${pct}%`;
+    const trackW = track.getBoundingClientRect().width || 600;
+    const cardW = card.offsetWidth || 220;
+    const x = (pct / 100) * trackW;
+    card.classList.toggle('is-start', x < cardW / 2);
+    card.classList.toggle('is-end', x > trackW - cardW / 2);
   }
 
   setOrbitState(state) {
@@ -814,12 +812,12 @@ export class UIManager {
   _renderAssemblyTicks() {
     const wrap = this.els['assembly-ticks'];
     wrap.innerHTML = '';
+    const last = Math.max(1, TIMELINE_STAGES.length - 1);
     TIMELINE_STAGES.forEach((s, i) => {
       const t = el('span', 'assembly-tick');
-      t.innerHTML = `<span>${s.date.replaceAll('.', '.')}</span>`;
-      t.style.left = `${(i / 5) * 100}%`;
-      t.style.position = 'absolute';
-      t.style.transform = 'translateX(-50%)';
+      t.innerHTML = `<span>${s.date}</span>`;
+      // 等距节点：位置由索引决定，与连续进度条解耦
+      t.style.left = `${(i / last) * 100}%`;
       wrap.append(t);
     });
   }
